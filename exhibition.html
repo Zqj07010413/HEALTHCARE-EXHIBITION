@@ -1,113 +1,234 @@
+```html
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="國內外輔具、長照、遠距醫療與智慧醫療展覽公告">
-  <title>展覽資訊｜輔具・長照・智慧醫療</title>
-  <style>
-    :root{--ink:#182638;--muted:#687789;--line:#e4eaf0;--bg:#f5f7fa;--blue:#235b86;--teal:#278477}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Noto Sans TC",sans-serif}
-    header{background:linear-gradient(120deg,#183b5b,#287b79);color:#fff;padding:34px 20px}
-    .wrap{max-width:1180px;margin:auto;padding:0 18px}header h1{margin:0 0 9px;font-size:clamp(25px,4vw,38px)}
-    header p{margin:0;color:#e3eff2}.updated{font-size:13px;margin-top:14px;color:#d0e4e8}
-    main{padding:24px 0 50px}.panel,.event,.calendar{background:#fff;border:1px solid var(--line);border-radius:15px}
-    .filters{padding:18px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
-    label{font-size:13px;font-weight:700;color:#536274;display:block;margin-bottom:6px}
-    input,select{width:100%;padding:11px 12px;border:1px solid #d7e0e8;border-radius:9px;background:#fff;color:var(--ink);font-size:14px}
-    .toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 2px}
-    .count{font-weight:700}.hint{font-size:12px;color:var(--muted)}
-    .events{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-    .event{padding:18px;display:flex;flex-direction:column;gap:10px}
-    .tags{display:flex;gap:7px;flex-wrap:wrap}.tag{font-size:12px;background:#edf4f7;color:#28516b;padding:5px 9px;border-radius:30px}
-    .event h2{font-size:19px;line-height:1.45;margin:0}.original{font-size:13px;color:var(--muted);margin-top:-5px}
-    .details{font-size:14px;color:#425266;line-height:1.8}.event a{color:var(--blue);font-weight:700;text-decoration:none;margin-top:auto}
-    .empty{padding:35px;text-align:center;color:var(--muted);background:#fff;border-radius:12px;grid-column:1/-1}
-    .calendar{margin-top:28px;padding:18px}.calendar-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-    .calendar-head h2{margin:0;font-size:21px}.calendar-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:7px;margin-top:16px}
-    .month{border:1px solid var(--line);border-radius:9px;padding:9px 5px;min-height:78px}
-    .month b{display:block;font-size:13px;margin-bottom:7px}.month span{font-size:12px;color:var(--teal)}
-    footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
-    @media(max-width:800px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.calendar-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-    @media(max-width:560px){.events{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}.toolbar{align-items:flex-start;flex-direction:column}}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>醫療與長照展覽公告平台</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,"Noto Sans TC",sans-serif;background:#f4f7fb;color:#263445}
+header{background:linear-gradient(135deg,#173c63,#287a91);color:white;padding:55px 20px;text-align:center}
+header h1{font-size:32px;margin:0 0 12px}
+header p{margin:0;color:#e1edf5}
+main{max-width:1100px;margin:30px auto;padding:0 18px}
+.panel{background:white;border-radius:14px;padding:22px;margin-bottom:22px;box-shadow:0 3px 15px #173c6310}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px}
+input,select{width:100%;padding:12px;border:1px solid #d5deea;border-radius:8px;font-size:15px;background:white}
+h2{font-size:21px;margin-top:0}
+#status{color:#66788a;font-size:14px;margin:12px 0}
+.card{border:1px solid #e4eaf1;border-radius:12px;padding:20px;margin:14px 0;background:#fff}
+.card h3{margin:0 0 12px;color:#174d70}
+.meta{color:#617286;font-size:14px;line-height:2}
+.desc{line-height:1.7}
+.tag{display:inline-block;background:#e8f2f8;color:#28627e;padding:4px 10px;border-radius:20px;font-size:12px;margin:4px 0}
+a{color:#16769a;text-decoration:none;font-weight:bold}
+a:hover{text-decoration:underline}
+.empty{text-align:center;padding:35px;color:#78899b}
+footer{text-align:center;padding:30px;color:#8795a5;font-size:13px}
+@media(max-width:700px){.filters{grid-template-columns:1fr 1fr}header h1{font-size:25px}}
+@media(max-width:420px){.filters{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
-<header><div class="wrap">
-  <h1>國內外展覽資訊</h1>
-  <p>輔具・長期照顧・遠距醫療・智慧醫療</p>
-  <div class="updated" id="updated">資料更新時間：讀取中…</div>
-</div></header>
-<main class="wrap">
-  <section class="panel filters" aria-label="展覽篩選">
-    <div><label for="country">國家／地區</label><select id="country"><option value="">全部國家／地區</option></select></div>
-    <div><label for="year">年份</label><select id="year"><option value="">全部年份</option></select></div>
-    <div><label for="category">展覽類別</label><select id="category"><option value="">全部類別</option><option>輔具</option><option>長照</option><option>遠距醫療</option><option>智慧醫療</option></select></div>
-    <div><label for="keyword">關鍵字</label><input id="keyword" type="search" placeholder="輸入展覽、城市、場館或國家"></div>
-  </section>
-  <div class="toolbar"><div class="count" id="count">展覽載入中…</div><div class="hint">資料以主辦單位／官方展覽頁面為準，出發前請再次確認。</div></div>
-  <section class="events" id="events"></section>
-  <section class="calendar">
-    <div class="calendar-head"><h2>年度展覽行事曆</h2><select id="calendarYear" aria-label="行事曆年份"></select></div>
-    <div class="calendar-grid" id="calendar"></div>
-  </section>
+
+<header>
+<h1>醫療與長照展覽公告平台</h1>
+<p>掌握國內外醫療科技、長期照護與智慧健康展覽資訊</p>
+</header>
+
+<main>
+<section class="panel">
+<h2>展覽資訊搜尋</h2>
+<div class="filters">
+<input id="keyword" placeholder="搜尋展覽名稱、城市或關鍵字">
+<select id="country">
+<option value="">所有國家</option>
+</select>
+<select id="year">
+<option value="">所有年份</option>
+</select>
+<select id="category">
+<option value="">所有類別</option>
+<option value="輔具">輔具</option>
+<option value="長照">長照</option>
+<option value="遠距醫療">遠距醫療</option>
+<option value="智慧醫療">智慧醫療</option>
+</select>
+</div>
+<div id="status">正在載入展覽資料...</div>
+</section>
+
+<section class="panel">
+<h2>展覽列表</h2>
+<div id="events">
+<div class="empty">正在讀取資料...</div>
+</div>
+</section>
 </main>
-<footer>展覽資訊整理平台｜資料可能因主辦單位公告而異</footer>
+
+<footer>
+醫療與長照展覽公告平台｜展覽資訊以主辦單位官方公告為準
+</footer>
+
 <script>
-const $ = id => document.getElementById(id);
+const DATA_URL = "/HEALTHCARE-EXHIBITION/exhibitions.json";
+
 let allEvents = [];
-const monthNames = Array.from({length:12},(_,i)=>`${i+1} 月`);
-function dateText(e){
-  if(e.startDate && e.endDate && e.startDate!==e.endDate) return `${e.startDate} ～ ${e.endDate}`;
-  return e.startDate || e.endDate || "日期待確認";
+
+const keyword = document.getElementById("keyword");
+const country = document.getElementById("country");
+const year = document.getElementById("year");
+const category = document.getElementById("category");
+const eventsBox = document.getElementById("events");
+const statusBox = document.getElementById("status");
+
+function getValue(obj, keys) {
+  for (const key of keys) {
+    if (obj[key] !== undefined && obj[key] !== null && obj[key] !== "") {
+      return obj[key];
+    }
+  }
+  return "";
 }
-function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function populateFilters(){
-  const countries=[...new Set(allEvents.map(e=>e.country).filter(Boolean))].sort();
-  const years=[...new Set(allEvents.flatMap(e=>[e.year, e.startDate?.slice(0,4)]).filter(Boolean).map(String))].sort();
-  $("country").innerHTML='<option value="">全部國家／地區</option>'+countries.map(x=>`<option>${esc(x)}</option>`).join("");
-  $("year").innerHTML='<option value="">全部年份</option>'+years.map(x=>`<option>${esc(x)}</option>`).join("");
-  const cy=String(new Date().getFullYear());
-  $("calendarYear").innerHTML=[...new Set([cy,...years])].sort().map(y=>`<option ${y===cy?'selected':''}>${esc(y)}</option>`).join("");
+
+function formatDate(value) {
+  if (!value) return "日期待公布";
+  return String(value).slice(0,10);
 }
-function filtered(){
-  const c=$("country").value,y=$("year").value,k=$("category").value,q=$("keyword").value.trim().toLowerCase();
-  return allEvents.filter(e=>{
-    const hay=[e.title,e.originalTitle,e.country,e.city,e.venue,e.description,...(e.categories||[])].join(" ").toLowerCase();
-    return (!c||e.country===c)&&(!y||String(e.year||e.startDate?.slice(0,4))===y)&&(!k||(e.categories||[]).includes(k))&&(!q||hay.includes(q));
-  }).sort((a,b)=>(a.startDate||"9999").localeCompare(b.startDate||"9999"));
+
+function safeText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]);
 }
-function render(){
-  const list=filtered();$("count").textContent=`找到 ${list.length} 筆展覽`;
-  $("events").innerHTML=list.length?list.map(e=>`
-    <article class="event">
-      <div class="tags"><span class="tag">${esc(e.country||"國家待確認")}</span>${(e.categories||[]).map(c=>`<span class="tag">${esc(c)}</span>`).join("")}</div>
-      <h2>${esc(e.title||"未命名展覽")}</h2>
-      ${e.originalTitle&&e.originalTitle!==e.title?`<div class="original">${esc(e.originalTitle)}</div>`:""}
-      <div class="details">📅 ${esc(dateText(e))}<br>📍 ${esc([e.city,e.venue].filter(Boolean).join("・")||"地點待確認")}</div>
-      ${e.description?`<div class="details">${esc(e.description)}</div>`:""}
-      <a href="${esc(e.url||"#")}" target="_blank" rel="noopener noreferrer">前往官方網址 ↗</a>
-    </article>`).join(""):'<div class="empty">目前沒有符合條件的展覽資料。可調整篩選條件，或等待下次資料更新。</div>';
-  renderCalendar();
+
+function addOptions(select, values) {
+  [...new Set(values.filter(Boolean))].sort().forEach(value => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = value;
+    select.appendChild(option);
+  });
 }
-function renderCalendar(){
-  const y=Number($("calendarYear").value||new Date().getFullYear());
-  const data=allEvents.filter(e=>(e.startDate||"").startsWith(String(y)));
-  $("calendar").innerHTML=monthNames.map((m,i)=>{
-    const items=data.filter(e=>Number((e.startDate||"").slice(5,7))===i+1);
-    return `<div class="month"><b>${m}</b><span>${items.length?`${items.length} 場展覽`:"—"}</span></div>`;
+
+function render() {
+  const q = keyword.value.trim().toLowerCase();
+
+  const filtered = allEvents.filter(item => {
+    const title = getValue(item,["title_zh","title","name"]);
+    const city = getValue(item,["city"]);
+    const countryName = getValue(item,["country"]);
+    const description = getValue(item,["description_zh","description"]);
+    const type = getValue(item,["category"]);
+    const date = getValue(item,["start_date","start","date"]);
+    const eventYear = date ? String(date).slice(0,4) : "";
+
+    const searchable = [
+      title,city,countryName,description,type
+    ].join(" ").toLowerCase();
+
+    return (!q || searchable.includes(q))
+      && (!country.value || countryName === country.value)
+      && (!year.value || eventYear === year.value)
+      && (!category.value || type === category.value);
+  });
+
+  if (!filtered.length) {
+    eventsBox.innerHTML = '<div class="empty">目前沒有符合條件的展覽資料。</div>';
+    statusBox.textContent = `找到 0 筆展覽`;
+    return;
+  }
+
+  statusBox.textContent = `共找到 ${filtered.length} 筆展覽`;
+
+  eventsBox.innerHTML = filtered.map(item => {
+    const title = getValue(item,["title_zh","title","name"]) || "未命名展覽";
+    const start = getValue(item,["start_date","start","date"]);
+    const end = getValue(item,["end_date","end"]);
+    const countryName = getValue(item,["country"]) || "未提供";
+    const city = getValue(item,["city"]);
+    const venue = getValue(item,["venue"]);
+    const description = getValue(item,["description_zh","description"]);
+    const type = getValue(item,["category"]) || "其他";
+    const url = getValue(item,["url","official_url"]);
+
+    let link = "";
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+        link = `<p><a href="${safeText(parsed.href)}" target="_blank" rel="noopener noreferrer">查看官方展覽資訊 ↗</a></p>`;
+      }
+    } catch(e) {}
+
+    return `
+      <article class="card">
+        <span class="tag">${safeText(type)}</span>
+        <h3>${safeText(title)}</h3>
+        <div class="meta">
+          📅 日期：${safeText(formatDate(start))}
+          ${end ? "～" + safeText(formatDate(end)) : ""}<br>
+          🌏 國家：${safeText(countryName)}<br>
+          📍 城市：${safeText(city || "未提供")}<br>
+          🏢 場館：${safeText(venue || "未提供")}
+        </div>
+        <p class="desc">${safeText(description || "暫無展覽介紹。")}</p>
+        ${link}
+      </article>
+    `;
   }).join("");
 }
-async function init(){
-  try{
-    const r=await fetch("./exhibitions.json?ts="+Date.now());if(!r.ok)throw new Error("JSON load failed");
-    const data=await r.json();allEvents=data.events||[];
-    $("updated").textContent="資料更新時間："+(data.updatedAt||"尚無更新紀錄");
-    populateFilters();render();
-  }catch(err){$("updated").textContent="資料讀取失敗，請稍後重新整理。";$("events").innerHTML='<div class="empty">無法讀取展覽資料，請確認 exhibitions.json 已存在。</div>';}
+
+async function loadEvents() {
+  try {
+    const response = await fetch(DATA_URL + "?t=" + Date.now(), {
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("HTTP " + response.status);
+    }
+
+    const data = await response.json();
+
+    allEvents = Array.isArray(data) ? data :
+      Array.isArray(data.events) ? data.events : [];
+
+    addOptions(country,allEvents.map(x => getValue(x,["country"])));
+    addOptions(year,allEvents.map(x => {
+      const date = getValue(x,["start_date","start","date"]);
+      return date ? String(date).slice(0,4) : "";
+    }));
+
+    render();
+
+    if (!allEvents.length) {
+      statusBox.textContent = "資料檔讀取成功，目前尚無展覽資料。";
+    }
+
+  } catch(error) {
+    console.error("展覽資料載入失敗：",error);
+    statusBox.textContent = "展覽資料載入失敗";
+    eventsBox.innerHTML = `
+      <div class="empty">
+        無法讀取展覽資料。<br>
+        請確認 exhibitions.json 位於 GitHub 專案根目錄。
+        <br><br>錯誤：${safeText(error.message)}
+      </div>`;
+  }
 }
-["country","year","category","keyword"].forEach(id=>$(id).addEventListener(id==="keyword"?"input":"change",render));
-$("calendarYear").addEventListener("change",renderCalendar);
-init();
+
+keyword.addEventListener("input",render);
+country.addEventListener("change",render);
+year.addEventListener("change",render);
+category.addEventListener("change",render);
+
+loadEvents();
 </script>
-</body></html>
+</body>
+</html>
+```
