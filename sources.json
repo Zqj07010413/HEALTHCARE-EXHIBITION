@@ -1,31 +1,48 @@
+```json
 {
-  "rss": [],
-  "event_pages": [
+  "feeds": [
     {
-      "name": "MEDICA 官方網站（德國）",
+      "name": "MEDICA 德國醫療展",
       "url": "https://www.medica-tradefair.com/",
+      "category": "智慧醫療",
       "country": "德國"
     },
     {
-      "name": "REHACARE 官方網站（德國）",
+      "name": "REHACARE 德國復健輔具展",
       "url": "https://www.rehacare.com/",
+      "category": "輔具",
       "country": "德國"
     },
     {
-      "name": "Medical Taiwan 官方網站（臺灣）",
-      "url": "https://www.medicaltaiwan.com.tw/",
-      "country": "臺灣"
-    },
-    {
-      "name": "台灣醫療科技展官方網站",
-      "url": "https://www.taiwan-healthcare.org/",
-      "country": "臺灣"
-    },
-    {
-      "name": "WHX Dubai 官方網站",
+      "name": "WHX Dubai 杜拜世界健康展",
       "url": "https://www.worldhealthexpo.com/",
+      "category": "智慧醫療",
       "country": "阿拉伯聯合大公國"
+    },
+    {
+      "name": "CES 美國消費電子展",
+      "url": "https://www.ces.tech/",
+      "category": "智慧醫療",
+      "country": "美國"
+    },
+    {
+      "name": "日本國際福祉機器展 H.C.R.",
+      "url": "https://hcr.or.jp/",
+      "category": "輔具",
+      "country": "日本"
+    },
+    {
+      "name": "台灣醫療科技展",
+      "url": "https://www.taiwan-healthcare.org/",
+      "category": "智慧醫療",
+      "country": "台灣"
+    },
+    {
+      "name": "台灣輔具暨長期照護大展",
+      "url": "https://www.atlife.com.tw/",
+      "category": "長照",
+      "country": "台灣"
     }
-  ],
-  "notes": "可在 event_pages 新增官方展覽頁面網址。程式會優先讀取頁面內的 Schema.org Event 結構化資料；RSS 請放入可公開讀取的 RSS/Atom 網址。"
+  ]
 }
+```
