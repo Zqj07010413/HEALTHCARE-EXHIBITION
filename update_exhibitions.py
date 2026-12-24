@@ -1,156 +1,270 @@
-import json, re, hashlib, time
+import json
+import re
+import hashlib
 from pathlib import Path
 from datetime import datetime, timezone
-from urllib.parse import urlparse
+from urllib.parse import urljoin
+
 import requests
 import feedparser
 from bs4 import BeautifulSoup
-from dateutil import parser as dateparser
 
-BASE = Path(__file__).resolve().parent
-SOURCES = json.loads((BASE / "sources.json").read_text(encoding="utf-8"))
-OUT = BASE / "exhibitions.json"
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; ExhibitionCalendarBot/1.0; +https://github.com/)"}
-CATEGORIES = {
-    "輔具": ["assistive technology","assistive device","rehabilitation","rehab","mobility","prosthetic","orthotic","輔具","復健","無障礙"],
-    "長照": ["long-term care","elderly care","senior care","nursing care","caregiving","ageing","aging","長照","長期照顧","老人照護","照護"],
-    "遠距醫療": ["telemedicine","telehealth","remote patient","virtual care","digital consultation","遠距醫療","遠距照護","遠距診療"],
-    "智慧醫療": ["smart healthcare","medical technology","healthcare technology","digital health","health IT","AI healthcare","medical device","智慧醫療","醫療科技","數位健康"]
+BASE_DIR = Path(__file__).parent
+SOURCE_FILE = BASE_DIR / "sources.json"
+OUTPUT_FILE = BASE_DIR / "exhibitions.json"
+
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (compatible; ExhibitionInfoBot/1.0)"
 }
-TRANSLATION_CACHE = {}
-def clean(s):
-    return re.sub(r"\s+", " ", str(s or "")).strip()
-def as_date(value):
-    if not value: return ""
-    try: return dateparser.parse(str(value), fuzzy=True).date().isoformat()
-    except Exception: return ""
-def classify(text):
-    t = text.lower()
-    return [cat for cat, words in CATEGORIES.items() if any(w.lower() in t for w in words)]
-def translate(text):
-    text = clean(text)
-    if not text or re.search(r"[\u4e00-\u9fff]", text): return text
-    if text in TRANSLATION_CACHE: return TRANSLATION_CACHE[text]
-    try:
-        from deep_translator import GoogleTranslator
-        result = GoogleTranslator(source="auto", target="zh-TW").translate(text[:4500]) or text
-    except Exception:
-        result = text
-    TRANSLATION_CACHE[text] = result
-    time.sleep(0.25)
-    return result
-def event_record(title, start="", end="", country="", city="", venue="", url="", description="", categories=None, source=""):
-    title = clean(title)
-    if not title: return None
-    cats = categories or classify(" ".join([title, description, venue]))
-    if not cats: return None
-    original = title
-    translated = translate(title)
-    # 描述僅做短摘要翻譯，避免大量翻譯造成來源端限流
-    desc = translate(description[:500]) if description else ""
-    start, end = as_date(start), as_date(end)
-    return {
-        "title": translated, "originalTitle": original if translated != original else "",
-        "startDate": start, "endDate": end, "year": start[:4] if start else "",
-        "country": clean(country), "city": clean(city), "venue": clean(venue),
-        "url": clean(url), "description": desc, "categories": cats, "source": source
-    }
-def walk_jsonld(obj):
-    if isinstance(obj, list):
-        for x in obj: yield from walk_jsonld(x)
-    elif isinstance(obj, dict):
-        typ = obj.get("@type", [])
-        if isinstance(typ, str): typ = [typ]
-        if any("Event" in str(t) for t in typ): yield obj
-        for v in obj.values():
-            if isinstance(v, (dict, list)): yield from walk_jsonld(v)
-def location_parts(loc):
-    if isinstance(loc, list): loc = loc[0] if loc else {}
-    if not isinstance(loc, dict): return "", "", ""
-    addr = loc.get("address", {})
-    if isinstance(addr, str): addr = {"streetAddress": addr}
-    if not isinstance(addr, dict): addr = {}
-    city = clean(addr.get("addressLocality"))
-    country = clean(addr.get("addressCountry"))
-    if isinstance(addr.get("addressCountry"), dict): country = clean(addr["addressCountry"].get("name"))
-    venue = clean(loc.get("name"))
-    return country, city, venue
-def scrape_page(source):
-    url = source["url"]
-    try:
-        resp = requests.get(url, headers=HEADERS, timeout=25)
-        resp.raise_for_status()
-        soup = BeautifulSoup(resp.text, "html.parser")
-        found = []
-        for tag in soup.find_all("script", type="application/ld+json"):
-            try:
-                payload = json.loads(tag.string or tag.get_text())
-                for ev in walk_jsonld(payload):
-                    loc_country, city, venue = location_parts(ev.get("location"))
-                    title = ev.get("name") or ev.get("alternateName")
-                    link = ev.get("url") or url
-                    if isinstance(link, dict): link = link.get("@id", url)
-                    cats = classify(" ".join([clean(title), clean(ev.get("description"))]))
-                    rec = event_record(title, ev.get("startDate"), ev.get("endDate"),
-                        loc_country or source.get("country",""), city, venue, link,
-                        clean(BeautifulSoup(str(ev.get("description","")), "html.parser").get_text(" ")),
-                        cats, source.get("name", url))
-                    if rec: found.append(rec)
-            except Exception: continue
-        print(f"[page] {source.get('name',url)}: {len(found)} event(s)")
-        return found
-    except Exception as e:
-        print(f"[warning] page failed {url}: {e}")
-        return []
-def scrape_rss(url):
-    try:
-        feed = feedparser.parse(url)
-        found=[]
-        for item in feed.entries:
-            title=clean(item.get("title"))
-            summary=clean(BeautifulSoup(item.get("summary",""),"html.parser").get_text(" "))
-            text=title+" "+summary
-            cats=classify(text)
-            if not cats: continue
-            link=item.get("link","")
-            published=item.get("published") or item.get("updated","")
-            rec=event_record(title, published, "", "", "", "", link, summary, cats, url)
-            # RSS 日期通常是文章發布日，不等於展覽日期；不把它冒充展期
-            if rec: rec["startDate"]=""; rec["endDate"]=""; rec["year"]=""
-            if rec: found.append(rec)
-        print(f"[rss] {url}: {len(found)} item(s)")
-        return found
-    except Exception as e:
-        print(f"[warning] RSS failed {url}: {e}")
-        return []
-def key(e):
-    # 以標準化標題 + 開始日期 + 國家去重；無日期時使用官方網址
-    title=re.sub(r"[^a-z0-9\u4e00-\u9fff]", "", (e.get("originalTitle") or e.get("title","")).lower())
-    identity="|".join([title, e.get("startDate",""), e.get("country","").lower()])
-    if not e.get("startDate") and e.get("url"): identity += "|" + e["url"].split("?")[0].rstrip("/")
-    return hashlib.sha256(identity.encode("utf-8")).hexdigest()
-def merge(old, new):
-    by={}
-    for e in old+new:
-        if not e.get("title"): continue
-        k=key(e)
-        if k not in by: by[k]=e
+
+TIMEOUT = 25
+
+
+def clean(value):
+    if isinstance(value, list):
+        return ", ".join(str(x) for x in value)
+
+    if isinstance(value, dict):
+        return str(value.get("name", ""))
+
+    return str(value or "").strip()
+
+
+def get_date(value):
+    if not value:
+        return ""
+
+    return str(value)[:10]
+
+
+def get_location(event):
+    location = event.get("location", {})
+
+    if isinstance(location, list):
+        location = location[0] if location else {}
+
+    if not isinstance(location, dict):
+        return "", "", ""
+
+    venue = clean(location.get("name"))
+    address = location.get("address", {})
+
+    if isinstance(address, dict):
+        city = clean(address.get("addressLocality"))
+        country = clean(address.get("addressCountry"))
+    else:
+        city = clean(address)
+        country = ""
+
+    return venue, city, country
+
+
+def extract_events(data, source):
+    results = []
+
+    if isinstance(data, list):
+        for item in data:
+            results.extend(extract_events(item, source))
+        return results
+
+    if not isinstance(data, dict):
+        return results
+
+    event_type = data.get("@type", "")
+
+    if isinstance(event_type, list):
+        is_event = "Event" in event_type
+    else:
+        is_event = "Event" in event_type
+
+    if is_event:
+        venue, city, country = get_location(data)
+
+        title = clean(data.get("name"))
+        start = get_date(data.get("startDate"))
+        end = get_date(data.get("endDate"))
+
+        organizer = data.get("organizer", {})
+        if isinstance(organizer, dict):
+            organizer_name = clean(organizer.get("name"))
         else:
-            # 同筆資料以欄位較完整者補齊，不覆蓋已存在的可靠資訊
-            for field,val in e.items():
-                if val and not by[k].get(field): by[k][field]=val
-            by[k]["categories"]=sorted(set(by[k].get("categories",[])+e.get("categories",[])))
-    return sorted(by.values(), key=lambda x:(x.get("startDate") or "9999", x.get("title","")))
+            organizer_name = ""
+
+        url = clean(data.get("url"))
+
+        if not url:
+            url = source["url"]
+
+        results.append({
+            "title": title,
+            "title_zh": title,
+            "start_date": start,
+            "end_date": end,
+            "country": country or source.get("country", ""),
+            "city": city,
+            "venue": venue,
+            "description": clean(data.get("description")),
+            "description_zh": clean(data.get("description")),
+            "category": source.get("category", "其他"),
+            "organizer": organizer_name,
+            "url": url
+        })
+
+    for key, value in data.items():
+        if key == "@graph":
+            results.extend(extract_events(value, source))
+
+    return results
+
+
+def fetch_html(source):
+    response = requests.get(
+        source["url"],
+        headers=HEADERS,
+        timeout=TIMEOUT
+    )
+
+    response.raise_for_status()
+
+    soup = BeautifulSoup(response.text, "html.parser")
+    results = []
+
+    for script in soup.find_all(
+        "script",
+        type="application/ld+json"
+    ):
+        try:
+            data = json.loads(script.string or script.get_text())
+            results.extend(extract_events(data, source))
+        except Exception:
+            continue
+
+    return results
+
+
+def fetch_feed(source):
+    response = requests.get(
+        source["url"],
+        headers=HEADERS,
+        timeout=TIMEOUT
+    )
+
+    response.raise_for_status()
+
+    feed = feedparser.parse(response.content)
+    results = []
+
+    for item in feed.entries:
+        title = clean(item.get("title"))
+        description = clean(
+            item.get("summary") or item.get("description")
+        )
+
+        link = clean(item.get("link"))
+
+        published = (
+            item.get("published")
+            or item.get("updated")
+            or ""
+        )
+
+        date_match = re.search(
+            r"\d{4}-\d{2}-\d{2}",
+            published
+        )
+
+        start_date = date_match.group(0) if date_match else ""
+
+        if not title:
+            continue
+
+        results.append({
+            "title": title,
+            "title_zh": title,
+            "start_date": start_date,
+            "end_date": "",
+            "country": source.get("country", ""),
+            "city": "",
+            "venue": "",
+            "description": description,
+            "description_zh": description,
+            "category": source.get("category", "其他"),
+            "organizer": source.get("name", ""),
+            "url": link or source["url"]
+        })
+
+    return results
+
+
+def make_id(event):
+    raw = (
+        event.get("title", "")
+        + event.get("start_date", "")
+        + event.get("url", "")
+    )
+
+    return hashlib.sha256(
+        raw.encode("utf-8")
+    ).hexdigest()
+
+
 def main():
-    old=[]
-    if OUT.exists():
-        try: old=json.loads(OUT.read_text(encoding="utf-8")).get("events",[])
-        except Exception: pass
-    fresh=[]
-    for s in SOURCES.get("event_pages",[]): fresh += scrape_page(s)
-    for u in SOURCES.get("rss",[]): fresh += scrape_rss(u)
-    events=merge(old,fresh)
-    payload={"updatedAt":datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%d %H:%M %Z"),"events":events}
-    OUT.write_text(json.dumps(payload,ensure_ascii=False,indent=2),encoding="utf-8")
-    print(f"Done: {len(fresh)} newly collected candidate(s), {len(events)} unique record(s).")
-if __name__=="__main__": main()
+    if not SOURCE_FILE.exists():
+        raise FileNotFoundError("找不到 sources.json")
+
+    with open(SOURCE_FILE, "r", encoding="utf-8") as file:
+        config = json.load(file)
+
+    sources = config.get("feeds", [])
+    all_events = []
+
+    for source in sources:
+        print("正在讀取：", source.get("name", source["url"]))
+
+        try:
+            events = fetch_feed(source)
+
+            if not events:
+                events = fetch_html(source)
+
+            print("取得資料：", len(events), "筆")
+            all_events.extend(events)
+
+        except Exception as error:
+            print("來源讀取失敗：", error)
+
+    unique = {}
+
+    for event in all_events:
+        if not event.get("title"):
+            continue
+
+        event["id"] = make_id(event)
+        unique[event["id"]] = event
+
+    final_events = sorted(
+        unique.values(),
+        key=lambda x: x.get("start_date") or "9999-99-99"
+    )
+
+    output = {
+        "updatedAt": datetime.now(
+            timezone.utc
+        ).isoformat(),
+        "events": final_events
+    }
+
+    with open(OUTPUT_FILE, "w", encoding="utf-8") as file:
+        json.dump(
+            output,
+            file,
+            ensure_ascii=False,
+            indent=2
+        )
+
+    print("更新完成！")
+    print("展覽總數：", len(final_events))
+
+
+if __name__ == "__main__":
+    main()
