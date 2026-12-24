@@ -1,0 +1,31 @@
+{
+  "rss": [],
+  "event_pages": [
+    {
+      "name": "MEDICA 官方網站（德國）",
+      "url": "https://www.medica-tradefair.com/",
+      "country": "德國"
+    },
+    {
+      "name": "REHACARE 官方網站（德國）",
+      "url": "https://www.rehacare.com/",
+      "country": "德國"
+    },
+    {
+      "name": "Medical Taiwan 官方網站（臺灣）",
+      "url": "https://www.medicaltaiwan.com.tw/",
+      "country": "臺灣"
+    },
+    {
+      "name": "台灣醫療科技展官方網站",
+      "url": "https://www.taiwan-healthcare.org/",
+      "country": "臺灣"
+    },
+    {
+      "name": "WHX Dubai 官方網站",
+      "url": "https://www.worldhealthexpo.com/",
+      "country": "阿拉伯聯合大公國"
+    }
+  ],
+  "notes": "可在 event_pages 新增官方展覽頁面網址。程式會優先讀取頁面內的 Schema.org Event 結構化資料；RSS 請放入可公開讀取的 RSS/Atom 網址。"
+}
