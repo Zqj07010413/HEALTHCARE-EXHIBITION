@@ -1,7 +1,5 @@
-```txt
 requests
 feedparser
 beautifulsoup4
 deep-translator
 lxml
-```
