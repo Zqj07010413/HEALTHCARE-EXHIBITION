@@ -1,4 +1,35 @@
 {
-  "updatedAt": "2026-12-24",
-  "events": []
+  "updatedAt": "2026-12-25T02:39:55.000024+00:00",
+  "events": [
+    {
+      "title": "REHACARE",
+      "title_zh": "REHACARE",
+      "start_date": "2026-09-23",
+      "end_date": "2026-09-26",
+      "country": "DE",
+      "city": "Düsseldorf",
+      "venue": "Messe Düsseldorf GmbH",
+      "description": "Leading international trade fair for rehabilitation, care, prevention and inclusion",
+      "description_zh": "Leading international trade fair for rehabilitation, care, prevention and inclusion",
+      "category": "輔具",
+      "organizer": "",
+      "url": "www.rehacare.com",
+      "id": "c80dac662cad827ef932a06ef59efec7e8b5caf331e7f2578e07543f94b4849c"
+    },
+    {
+      "title": "MEDICA",
+      "title_zh": "MEDICA",
+      "start_date": "2026-11-16",
+      "end_date": "2026-11-19",
+      "country": "DE",
+      "city": "Düsseldorf",
+      "venue": "Messe Düsseldorf GmbH",
+      "description": "Trade fair for medical technology & healthcare",
+      "description_zh": "Trade fair for medical technology & healthcare",
+      "category": "智慧醫療",
+      "organizer": "",
+      "url": "https://www.medica-tradefair.com/",
+      "id": "8291a84fd7370397da522d31879ada6079367a611d3967bb48cead0139ef1184"
+    }
+  ]
 }
