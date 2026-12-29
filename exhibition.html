@@ -1,78 +1,231 @@
-```html
+
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>醫療與長照展覽公告平台</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,"Noto Sans TC",sans-serif;background:#f4f7fb;color:#263445}
-header{background:linear-gradient(135deg,#173c63,#287a91);color:white;padding:55px 20px;text-align:center}
-header h1{font-size:32px;margin:0 0 12px}
-header p{margin:0;color:#e1edf5}
-main{max-width:1100px;margin:30px auto;padding:0 18px}
-.panel{background:white;border-radius:14px;padding:22px;margin-bottom:22px;box-shadow:0 3px 15px #173c6310}
-.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px}
-input,select{width:100%;padding:12px;border:1px solid #d5deea;border-radius:8px;font-size:15px;background:white}
-h2{font-size:21px;margin-top:0}
-#status{color:#66788a;font-size:14px;margin:12px 0}
-.card{border:1px solid #e4eaf1;border-radius:12px;padding:20px;margin:14px 0;background:#fff}
-.card h3{margin:0 0 12px;color:#174d70}
-.meta{color:#617286;font-size:14px;line-height:2}
-.desc{line-height:1.7}
-.tag{display:inline-block;background:#e8f2f8;color:#28627e;padding:4px 10px;border-radius:20px;font-size:12px;margin:4px 0}
-a{color:#16769a;text-decoration:none;font-weight:bold}
-a:hover{text-decoration:underline}
-.empty{text-align:center;padding:35px;color:#78899b}
-footer{text-align:center;padding:30px;color:#8795a5;font-size:13px}
-@media(max-width:700px){.filters{grid-template-columns:1fr 1fr}header h1{font-size:25px}}
-@media(max-width:420px){.filters{grid-template-columns:1fr}}
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, "Noto Sans TC", sans-serif;
+  background: #f4f7fb;
+  color: #263445;
+}
+
+header {
+  background: linear-gradient(135deg, #173c63, #287a91);
+  color: white;
+  padding: 55px 20px;
+  text-align: center;
+}
+
+header h1 {
+  font-size: 32px;
+  margin: 0 0 12px;
+}
+
+header p {
+  margin: 0;
+  color: #e1edf5;
+  line-height: 1.7;
+}
+
+main {
+  max-width: 1100px;
+  margin: 30px auto;
+  padding: 0 18px;
+}
+
+.panel {
+  background: white;
+  border-radius: 14px;
+  padding: 22px;
+  margin-bottom: 22px;
+  box-shadow: 0 3px 15px #173c6310;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 12px;
+}
+
+input, select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d5deea;
+  border-radius: 8px;
+  font-size: 15px;
+  background: white;
+}
+
+h2 {
+  font-size: 21px;
+  margin-top: 0;
+}
+
+#status {
+  color: #66788a;
+  font-size: 14px;
+  margin: 15px 0 0;
+  line-height: 1.8;
+}
+
+.card {
+  border: 1px solid #e4eaf1;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 14px 0;
+  background: #fff;
+}
+
+.card h3 {
+  margin: 10px 0 12px;
+  color: #174d70;
+  font-size: 20px;
+}
+
+.meta {
+  color: #617286;
+  font-size: 14px;
+  line-height: 2;
+}
+
+.desc {
+  line-height: 1.8;
+  color: #46596c;
+}
+
+.original {
+  color: #8493a2;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.tag {
+  display: inline-block;
+  background: #e8f2f8;
+  color: #28627e;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  margin: 4px 0;
+}
+
+a {
+  color: #16769a;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.empty {
+  text-align: center;
+  padding: 35px;
+  color: #78899b;
+  line-height: 1.8;
+}
+
+footer {
+  text-align: center;
+  padding: 30px;
+  color: #8795a5;
+  font-size: 13px;
+}
+
+@media(max-width:700px) {
+  .filters {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  header h1 {
+    font-size: 25px;
+  }
+}
+
+@media(max-width:420px) {
+  .filters {
+    grid-template-columns: 1fr;
+  }
+
+  .panel {
+    padding: 17px;
+  }
+}
 </style>
 </head>
+
 <body>
 
 <header>
-<h1>醫療與長照展覽公告平台</h1>
-<p>掌握國內外醫療科技、長期照護與智慧健康展覽資訊</p>
+  <h1>醫療與長照展覽公告平台</h1>
+  <p>掌握國內外醫療科技、長期照護與智慧健康展覽資訊</p>
 </header>
 
 <main>
-<section class="panel">
-<h2>展覽資訊搜尋</h2>
-<div class="filters">
-<input id="keyword" placeholder="搜尋展覽名稱、城市或關鍵字">
-<select id="country">
-<option value="">所有國家</option>
-</select>
-<select id="year">
-<option value="">所有年份</option>
-</select>
-<select id="category">
-<option value="">所有類別</option>
-<option value="輔具">輔具</option>
-<option value="長照">長照</option>
-<option value="遠距醫療">遠距醫療</option>
-<option value="智慧醫療">智慧醫療</option>
-</select>
-</div>
-<div id="status">正在載入展覽資料...</div>
-</section>
 
-<section class="panel">
-<h2>展覽列表</h2>
-<div id="events">
-<div class="empty">正在讀取資料...</div>
-</div>
-</section>
+  <section class="panel">
+    <h2>展覽資訊搜尋</h2>
+
+    <div class="filters">
+
+      <input
+        id="keyword"
+        type="search"
+        placeholder="搜尋展覽名稱、城市或關鍵字"
+      >
+
+      <select id="country">
+        <option value="">所有國家</option>
+      </select>
+
+      <select id="year">
+        <option value="">所有年份</option>
+      </select>
+
+      <select id="category">
+        <option value="">所有類別</option>
+        <option value="輔具">輔具</option>
+        <option value="長照">長照</option>
+        <option value="遠距醫療">遠距醫療</option>
+        <option value="智慧醫療">智慧醫療</option>
+      </select>
+
+    </div>
+
+    <div id="status">正在載入展覽資料...</div>
+  </section>
+
+  <section class="panel">
+    <h2>未來展覽列表</h2>
+
+    <div id="events">
+      <div class="empty">正在讀取資料...</div>
+    </div>
+  </section>
+
 </main>
 
 <footer>
-醫療與長照展覽公告平台｜展覽資訊以主辦單位官方公告為準
+  醫療與長照展覽公告平台｜展覽資訊以主辦單位官方公告為準
 </footer>
 
 <script>
-const DATA_URL = "/HEALTHCARE-EXHIBITION/exhibitions.json";
+
+// ==================================
+// 1. 基本設定
+// ==================================
+
+const DATA_URL = "./exhibitions.json";
 
 let allEvents = [];
 
@@ -83,152 +236,479 @@ const category = document.getElementById("category");
 const eventsBox = document.getElementById("events");
 const statusBox = document.getElementById("status");
 
+
+// ==================================
+// 2. 取得欄位資料
+// ==================================
+
 function getValue(obj, keys) {
   for (const key of keys) {
-    if (obj[key] !== undefined && obj[key] !== null && obj[key] !== "") {
+    if (
+      obj[key] !== undefined &&
+      obj[key] !== null &&
+      obj[key] !== ""
+    ) {
       return obj[key];
     }
   }
+
   return "";
 }
 
-function formatDate(value) {
-  if (!value) return "日期待公布";
-  return String(value).slice(0,10);
+
+// ==================================
+// 3. 取得今天日期
+// ==================================
+
+function getToday() {
+  const now = new Date();
+
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
 }
+
+
+// ==================================
+// 4. 日期格式
+// ==================================
+
+function formatDate(value) {
+  if (!value) {
+    return "日期待公布";
+  }
+
+  return String(value).slice(0, 10);
+}
+
+
+// ==================================
+// 5. 安全處理文字
+// ==================================
 
 function safeText(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
   })[c]);
 }
 
+
+// ==================================
+// 6. 新增篩選選項
+// ==================================
+
 function addOptions(select, values) {
-  [...new Set(values.filter(Boolean))].sort().forEach(value => {
+
+  const uniqueValues = [...new Set(
+    values.filter(Boolean)
+  )].sort();
+
+  uniqueValues.forEach(value => {
+
     const option = document.createElement("option");
+
     option.value = value;
     option.textContent = value;
+
     select.appendChild(option);
+
   });
 }
 
+
+// ==================================
+// 7. 整理展覽資料
+// ==================================
+
+function normalizeEvents(events) {
+
+  const today = getToday();
+
+  return events.map(item => {
+
+    const start = getValue(item, [
+      "start_date",
+      "startDate",
+      "start",
+      "date"
+    ]);
+
+    const end = getValue(item, [
+      "end_date",
+      "endDate",
+      "end"
+    ]);
+
+    return {
+
+      title: getValue(item, [
+        "title_zh",
+        "title",
+        "name"
+      ]) || "未命名展覽",
+
+      originalTitle: getValue(item, [
+        "title"
+      ]),
+
+      startDate: start ? String(start).slice(0, 10) : "",
+
+      endDate: end ? String(end).slice(0, 10) : "",
+
+      country: getValue(item, [
+        "country"
+      ]),
+
+      city: getValue(item, [
+        "city"
+      ]),
+
+      venue: getValue(item, [
+        "venue"
+      ]),
+
+      description: getValue(item, [
+        "description_zh",
+        "description"
+      ]),
+
+      category: getValue(item, [
+        "category"
+      ]) || "其他",
+
+      url: getValue(item, [
+        "url",
+        "official_url"
+      ])
+
+    };
+
+  }).filter(item => {
+
+    const lastDate = item.endDate || item.startDate;
+
+    // 沒有日期的展覽保留
+    if (!lastDate) {
+      return true;
+    }
+
+    // 自動隱藏已結束的展覽
+    return lastDate >= today;
+
+  });
+
+}
+
+
+// ==================================
+// 8. 顯示展覽
+// ==================================
+
 function render() {
+
   const q = keyword.value.trim().toLowerCase();
 
   const filtered = allEvents.filter(item => {
-    const title = getValue(item,["title_zh","title","name"]);
-    const city = getValue(item,["city"]);
-    const countryName = getValue(item,["country"]);
-    const description = getValue(item,["description_zh","description"]);
-    const type = getValue(item,["category"]);
-    const date = getValue(item,["start_date","start","date"]);
-    const eventYear = date ? String(date).slice(0,4) : "";
 
     const searchable = [
-      title,city,countryName,description,type
+
+      item.title,
+      item.originalTitle,
+      item.country,
+      item.city,
+      item.venue,
+      item.description,
+      item.category
+
     ].join(" ").toLowerCase();
 
-    return (!q || searchable.includes(q))
-      && (!country.value || countryName === country.value)
-      && (!year.value || eventYear === year.value)
-      && (!category.value || type === category.value);
+    const eventYear = item.startDate
+      ? item.startDate.slice(0, 4)
+      : "";
+
+    return (
+
+      (!q || searchable.includes(q)) &&
+
+      (!country.value || item.country === country.value) &&
+
+      (!year.value || eventYear === year.value) &&
+
+      (!category.value || item.category === category.value)
+
+    );
+
+  }).sort((a, b) => {
+
+    return (a.startDate || "9999-99-99")
+      .localeCompare(b.startDate || "9999-99-99");
+
   });
 
+
   if (!filtered.length) {
-    eventsBox.innerHTML = '<div class="empty">目前沒有符合條件的展覽資料。</div>';
-    statusBox.textContent = `找到 0 筆展覽`;
+
+    eventsBox.innerHTML = `
+      <div class="empty">
+        目前沒有符合條件的未來展覽資料。
+      </div>
+    `;
+
+    statusBox.textContent = "找到 0 筆展覽";
+
     return;
+
   }
 
-  statusBox.textContent = `共找到 ${filtered.length} 筆展覽`;
+
+  statusBox.textContent = `找到 ${filtered.length} 筆展覽`;
+
 
   eventsBox.innerHTML = filtered.map(item => {
-    const title = getValue(item,["title_zh","title","name"]) || "未命名展覽";
-    const start = getValue(item,["start_date","start","date"]);
-    const end = getValue(item,["end_date","end"]);
-    const countryName = getValue(item,["country"]) || "未提供";
-    const city = getValue(item,["city"]);
-    const venue = getValue(item,["venue"]);
-    const description = getValue(item,["description_zh","description"]);
-    const type = getValue(item,["category"]) || "其他";
-    const url = getValue(item,["url","official_url"]);
 
+    const title = item.title;
+
+    const start = item.startDate;
+    const end = item.endDate;
+
+    const countryName = item.country || "未提供";
+    const city = item.city || "未提供";
+    const venue = item.venue || "未提供";
+
+    const description = item.description;
+    const type = item.category;
+
+    let dateDisplay = formatDate(start);
+
+    if (end && end !== start) {
+      dateDisplay += " ～ " + formatDate(end);
+    }
+
+
+    // 檢查官方網址
     let link = "";
+
     try {
-      const parsed = new URL(url);
-      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
-        link = `<p><a href="${safeText(parsed.href)}" target="_blank" rel="noopener noreferrer">查看官方展覽資訊 ↗</a></p>`;
+
+      const parsed = new URL(item.url);
+
+      if (
+        parsed.protocol === "https:" ||
+        parsed.protocol === "http:"
+      ) {
+
+        link = `
+          <p>
+            <a
+              href="${safeText(parsed.href)}"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              查看官方展覽資訊 ↗
+            </a>
+          </p>
+        `;
+
       }
-    } catch(e) {}
+
+    } catch(error) {
+      link = "";
+    }
+
+
+    const originalTitle =
+      item.originalTitle &&
+      item.originalTitle !== title
+        ? `
+          <div class="original">
+            原文名稱：${safeText(item.originalTitle)}
+          </div>
+        `
+        : "";
+
 
     return `
+
       <article class="card">
-        <span class="tag">${safeText(type)}</span>
-        <h3>${safeText(title)}</h3>
+
+        <span class="tag">
+          ${safeText(type)}
+        </span>
+
+        <h3>
+          ${safeText(title)}
+        </h3>
+
+        ${originalTitle}
+
         <div class="meta">
-          📅 日期：${safeText(formatDate(start))}
-          ${end ? "～" + safeText(formatDate(end)) : ""}<br>
+
+          📅 日期：${safeText(dateDisplay)}<br>
+
           🌏 國家：${safeText(countryName)}<br>
-          📍 城市：${safeText(city || "未提供")}<br>
-          🏢 場館：${safeText(venue || "未提供")}
+
+          📍 城市：${safeText(city)}<br>
+
+          🏢 場館：${safeText(venue)}
+
         </div>
-        <p class="desc">${safeText(description || "暫無展覽介紹。")}</p>
+
+        <p class="desc">
+          ${safeText(description || "暫無展覽介紹。")}
+        </p>
+
         ${link}
+
       </article>
+
     `;
+
   }).join("");
+
 }
 
+
+// ==================================
+// 9. 載入展覽資料
+// ==================================
+
 async function loadEvents() {
+
   try {
-    const response = await fetch(DATA_URL + "?t=" + Date.now(), {
-      cache: "no-store"
-    });
+
+    statusBox.textContent = "正在載入最新展覽資料...";
+
+    const response = await fetch(
+      DATA_URL + "?t=" + Date.now(),
+      {
+        cache: "no-store"
+      }
+    );
 
     if (!response.ok) {
-      throw new Error("HTTP " + response.status);
+
+      throw new Error(
+        "資料讀取失敗，HTTP " + response.status
+      );
+
     }
 
     const data = await response.json();
 
-    allEvents = Array.isArray(data) ? data :
-      Array.isArray(data.events) ? data.events : [];
 
-    addOptions(country,allEvents.map(x => getValue(x,["country"])));
-    addOptions(year,allEvents.map(x => {
-      const date = getValue(x,["start_date","start","date"]);
-      return date ? String(date).slice(0,4) : "";
-    }));
+    // 支援 events 陣列格式
+    const rawEvents = Array.isArray(data)
+      ? data
+      : Array.isArray(data.events)
+        ? data.events
+        : [];
 
+
+    // 整理並隱藏過期展覽
+    allEvents = normalizeEvents(rawEvents);
+
+
+    // 更新國家篩選
+    addOptions(
+      country,
+      allEvents.map(item => item.country)
+    );
+
+
+    // 更新年份篩選
+    addOptions(
+      year,
+      allEvents.map(item => {
+
+        return item.startDate
+          ? item.startDate.slice(0, 4)
+          : "";
+
+      })
+    );
+
+
+    // 顯示展覽
     render();
 
-    if (!allEvents.length) {
-      statusBox.textContent = "資料檔讀取成功，目前尚無展覽資料。";
+
+    // 顯示更新時間
+    const updatedAt = data.updatedAt || "尚無更新紀錄";
+
+    const updatedText =
+      "資料更新時間：" + updatedAt;
+
+    if (allEvents.length === 0) {
+
+      statusBox.textContent =
+        updatedText + "｜目前沒有未來展覽資料。";
+
+    } else {
+
+      statusBox.textContent =
+        updatedText + `｜目前共有 ${allEvents.length} 筆未來展覽。`;
+
     }
 
+
   } catch(error) {
-    console.error("展覽資料載入失敗：",error);
-    statusBox.textContent = "展覽資料載入失敗";
+
+    console.error(
+      "展覽資料載入失敗：",
+      error
+    );
+
+    statusBox.textContent =
+      "展覽資料載入失敗，請稍後重新整理。";
+
     eventsBox.innerHTML = `
+
       <div class="empty">
+
         無法讀取展覽資料。<br>
+
         請確認 exhibitions.json 位於 GitHub 專案根目錄。
-        <br><br>錯誤：${safeText(error.message)}
-      </div>`;
+
+        <br><br>
+
+        錯誤：${safeText(error.message)}
+
+      </div>
+
+    `;
+
   }
+
 }
 
-keyword.addEventListener("input",render);
-country.addEventListener("change",render);
-year.addEventListener("change",render);
-category.addEventListener("change",render);
+
+// ==================================
+// 10. 搜尋與篩選功能
+// ==================================
+
+keyword.addEventListener("input", render);
+
+country.addEventListener("change", render);
+
+year.addEventListener("change", render);
+
+category.addEventListener("change", render);
+
+
+// ==================================
+// 11. 啟動網站
+// ==================================
 
 loadEvents();
+
 </script>
+
 </body>
 </html>
-```
+
