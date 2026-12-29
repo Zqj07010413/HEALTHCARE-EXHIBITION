@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T13:19:56.013411+00:00",
+  "updatedAt": "2026-12-29T13:50:18.945940+00:00",
   "events": [
     {
       "title": "REHACARE",
@@ -30,6 +30,81 @@
       "organizer": "",
       "url": "https://www.medica-tradefair.com/",
       "id": "8291a84fd7370397da522d31879ada6079367a611d3967bb48cead0139ef1184"
+    },
+    {
+      "title": "World Health Expo Dubai 2027",
+      "title_zh": "2027 杜拜世界健康展",
+      "start_date": "2027-01-25",
+      "end_date": "2027-01-28",
+      "country": "阿拉伯聯合大公國",
+      "city": "杜拜",
+      "venue": "Dubai Exhibition Centre、Dubai World Trade Centre",
+      "description": "International healthcare exhibition covering medical technology, pharmaceuticals, biotechnology and healthcare services.",
+      "description_zh": "國際醫療健康展覽，涵蓋醫療科技、製藥、生物科技及醫療服務等領域。",
+      "category": "智慧醫療",
+      "organizer": "Informa Markets",
+      "url": "https://www.worldhealthexpo.com/events/healthcare/dubai/",
+      "id": "1c3d047ad9ec35d39a3a5ef56d3af7f80f39e10d6dbc4520fb95b48a2249f9df"
+    },
+    {
+      "title": "ATLife 2027",
+      "title_zh": "2027 臺灣輔具暨長期照護大展",
+      "start_date": "2027-05-13",
+      "end_date": "2027-05-16",
+      "country": "台灣",
+      "city": "台北",
+      "venue": "台北南港展覽館一館 1 樓",
+      "description": "Taiwan exhibition focused on assistive technology, rehabilitation equipment and long-term care services.",
+      "description_zh": "以輔具科技、復健設備及長期照護服務為核心，展示智慧照護與高齡生活相關產品及技術。",
+      "category": "長照",
+      "organizer": "展昭國際企業股份有限公司",
+      "url": "https://www.chanchao.com.tw/ATlife/",
+      "id": "390dfb8cc97f7539c83c1666f156639e5f51d5d5f5d448587c3471705ee0cc44"
+    },
+    {
+      "title": "REHACARE INTERNATIONAL 2027",
+      "title_zh": "2027 德國國際復健及照護展",
+      "start_date": "2027-09-15",
+      "end_date": "2027-09-18",
+      "country": "德國",
+      "city": "杜塞道夫",
+      "venue": "Messe Düsseldorf",
+      "description": "International trade fair for rehabilitation, care, assistive devices and independent living.",
+      "description_zh": "國際復健與照護展覽，展示復健設備、輔具、照護科技及協助身心障礙者自主生活的相關產品。",
+      "category": "輔具",
+      "organizer": "Messe Düsseldorf",
+      "url": "https://www.rehacare.com/",
+      "id": "d4ec524c7d37a5fb5ffc6bee77d190f19ab31cc432fc691f05972a0947a0e5e2"
+    },
+    {
+      "title": "H.C.R. 2027",
+      "title_zh": "2027 日本國際福祉機器展",
+      "start_date": "2027-10-13",
+      "end_date": "2027-10-15",
+      "country": "日本",
+      "city": "東京",
+      "venue": "東京 Big Sight 東展示館 1 至 6 館",
+      "description": "International welfare equipment exhibition featuring assistive devices, rehabilitation equipment and caregiving products.",
+      "description_zh": "日本國際福祉設備展，展示高齡者及身心障礙者使用的輔具、復健設備與照護用品。",
+      "category": "輔具",
+      "organizer": "Health and Welfare Information Association",
+      "url": "https://hcr.or.jp/",
+      "id": "3700600725fed9ed79519f8ca77ae98a7771ec0669f244d95ceab22cc73c0c0e"
+    },
+    {
+      "title": "MEDICA 2027",
+      "title_zh": "2027 德國杜塞道夫國際醫療器材展",
+      "start_date": "2027-11-15",
+      "end_date": "2027-11-18",
+      "country": "德國",
+      "city": "杜塞道夫",
+      "venue": "Messe Düsseldorf",
+      "description": "International medical trade fair covering medical devices, diagnostics, laboratory technology and healthcare IT.",
+      "description_zh": "國際醫療器材展覽，涵蓋醫療設備、診斷技術、實驗室科技及醫療資訊系統。",
+      "category": "智慧醫療",
+      "organizer": "Messe Düsseldorf",
+      "url": "https://www.medica-tradefair.com/",
+      "id": "07f28c44bedc479e8d94e6bd62c19ac3bc7baec850883b1c84c8d4834dd13acd"
     }
   ]
 }
