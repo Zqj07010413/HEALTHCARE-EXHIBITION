@@ -1,3 +1,4 @@
+
 import json
 import re
 import hashlib
@@ -8,33 +9,52 @@ from urllib.parse import urljoin
 import requests
 import feedparser
 from bs4 import BeautifulSoup
+from deep_translator import GoogleTranslator
 
 BASE_DIR = Path(__file__).parent
 SOURCE_FILE = BASE_DIR / "sources.json"
 OUTPUT_FILE = BASE_DIR / "exhibitions.json"
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (compatible; ExhibitionInfoBot/1.0)"
+    "User-Agent": "Mozilla/5.0 ExhibitionInfoBot/2.0"
 }
-
-TIMEOUT = 25
+TIMEOUT = 30
 
 
 def clean(value):
     if isinstance(value, list):
-        return ", ".join(str(x) for x in value)
+        return ", ".join(clean(x) for x in value)
 
     if isinstance(value, dict):
-        return str(value.get("name", ""))
+        return clean(value.get("name", ""))
 
-    return str(value or "").strip()
+    return BeautifulSoup(
+        str(value or ""), "html.parser"
+    ).get_text(" ", strip=True)
+
+
+def translate_zh(text):
+    text = clean(text)
+
+    if not text:
+        return ""
+
+    try:
+        return GoogleTranslator(
+            source="auto",
+            target="zh-TW"
+        ).translate(text) or text
+    except Exception as error:
+        print("翻譯失敗，保留原文：", error)
+        return text
 
 
 def get_date(value):
     if not value:
         return ""
 
-    return str(value)[:10]
+    match = re.search(r"\d{4}-\d{2}-\d{2}", str(value))
+    return match.group(0) if match else ""
 
 
 def get_location(event):
@@ -59,6 +79,37 @@ def get_location(event):
     return venue, city, country
 
 
+def make_event(data, source):
+    venue, city, country = get_location(data)
+
+    title = clean(data.get("name"))
+    if not title:
+        return None
+
+    url = clean(data.get("url"))
+    if not url:
+        url = source["url"]
+
+    description = clean(data.get("description"))
+
+    event = {
+        "title": title,
+        "title_zh": translate_zh(title),
+        "start_date": get_date(data.get("startDate")),
+        "end_date": get_date(data.get("endDate")),
+        "country": country or source.get("country", ""),
+        "city": city,
+        "venue": venue,
+        "description": description,
+        "description_zh": translate_zh(description),
+        "category": source.get("category", "其他"),
+        "organizer": clean(data.get("organizer", {})),
+        "url": urljoin(source["url"], url)
+    }
+
+    return event
+
+
 def extract_events(data, source):
     results = []
 
@@ -70,74 +121,18 @@ def extract_events(data, source):
     if not isinstance(data, dict):
         return results
 
-    event_type = data.get("@type", "")
+    event_type = data.get("@type", [])
+    if isinstance(event_type, str):
+        event_type = [event_type]
 
-    if isinstance(event_type, list):
-        is_event = "Event" in event_type
-    else:
-        is_event = "Event" in event_type
+    if any("Event" in str(x) for x in event_type):
+        event = make_event(data, source)
+        if event:
+            results.append(event)
 
-    if is_event:
-        venue, city, country = get_location(data)
-
-        title = clean(data.get("name"))
-        start = get_date(data.get("startDate"))
-        end = get_date(data.get("endDate"))
-
-        organizer = data.get("organizer", {})
-        if isinstance(organizer, dict):
-            organizer_name = clean(organizer.get("name"))
-        else:
-            organizer_name = ""
-
-        url = clean(data.get("url"))
-
-        if not url:
-            url = source["url"]
-
-        results.append({
-            "title": title,
-            "title_zh": title,
-            "start_date": start,
-            "end_date": end,
-            "country": country or source.get("country", ""),
-            "city": city,
-            "venue": venue,
-            "description": clean(data.get("description")),
-            "description_zh": clean(data.get("description")),
-            "category": source.get("category", "其他"),
-            "organizer": organizer_name,
-            "url": url
-        })
-
-    for key, value in data.items():
-        if key == "@graph":
+    for value in data.values():
+        if isinstance(value, (dict, list)):
             results.extend(extract_events(value, source))
-
-    return results
-
-
-def fetch_html(source):
-    response = requests.get(
-        source["url"],
-        headers=HEADERS,
-        timeout=TIMEOUT
-    )
-
-    response.raise_for_status()
-
-    soup = BeautifulSoup(response.text, "html.parser")
-    results = []
-
-    for script in soup.find_all(
-        "script",
-        type="application/ld+json"
-    ):
-        try:
-            data = json.loads(script.string or script.get_text())
-            results.extend(extract_events(data, source))
-        except Exception:
-            continue
 
     return results
 
@@ -148,7 +143,6 @@ def fetch_feed(source):
         headers=HEADERS,
         timeout=TIMEOUT
     )
-
     response.raise_for_status()
 
     feed = feedparser.parse(response.content)
@@ -156,11 +150,14 @@ def fetch_feed(source):
 
     for item in feed.entries:
         title = clean(item.get("title"))
+        if not title:
+            continue
+
         description = clean(
             item.get("summary") or item.get("description")
         )
 
-        link = clean(item.get("link"))
+        link = item.get("link", source["url"])
 
         published = (
             item.get("published")
@@ -168,30 +165,46 @@ def fetch_feed(source):
             or ""
         )
 
-        date_match = re.search(
-            r"\d{4}-\d{2}-\d{2}",
-            published
-        )
-
-        start_date = date_match.group(0) if date_match else ""
-
-        if not title:
-            continue
-
         results.append({
             "title": title,
-            "title_zh": title,
-            "start_date": start_date,
+            "title_zh": translate_zh(title),
+            "start_date": get_date(published),
             "end_date": "",
             "country": source.get("country", ""),
             "city": "",
             "venue": "",
             "description": description,
-            "description_zh": description,
+            "description_zh": translate_zh(description),
             "category": source.get("category", "其他"),
             "organizer": source.get("name", ""),
-            "url": link or source["url"]
+            "url": urljoin(source["url"], link)
         })
+
+    return results
+
+
+def fetch_html(source):
+    response = requests.get(
+        source["url"],
+        headers=HEADERS,
+        timeout=TIMEOUT
+    )
+    response.raise_for_status()
+
+    soup = BeautifulSoup(response.text, "html.parser")
+    results = []
+
+    for script in soup.find_all(
+        "script",
+        type="application/ld+json"
+    ):
+        try:
+            data = json.loads(
+                script.string or script.get_text()
+            )
+            results.extend(extract_events(data, source))
+        except Exception as error:
+            print("JSON-LD 解析略過：", error)
 
     return results
 
@@ -212,7 +225,7 @@ def main():
     if not SOURCE_FILE.exists():
         raise FileNotFoundError("找不到 sources.json")
 
-    with open(SOURCE_FILE, "r", encoding="utf-8") as file:
+    with open(SOURCE_FILE, encoding="utf-8") as file:
         config = json.load(file)
 
     sources = config.get("feeds", [])
@@ -247,6 +260,12 @@ def main():
         key=lambda x: x.get("start_date") or "9999-99-99"
     )
 
+    if not final_events:
+        raise RuntimeError(
+            "本次沒有取得任何展覽資料，"
+            "為避免清空原有資料，停止更新。"
+        )
+
     output = {
         "updatedAt": datetime.now(
             timezone.utc
@@ -268,3 +287,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
